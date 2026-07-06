@@ -1,14 +1,19 @@
-// Referências aos inputs
+// Referências aos inputs - Operação
 const inputHoras = document.getElementById('horasOperacao');
 const valHoras = document.getElementById('valHoras');
 const inputOcupacao = document.getElementById('taxaOcupacao');
 const valOcupacao = document.getElementById('valOcupacao');
-const inputDistancia = document.getElementById('distanciaCabo');
-const inputPrecoCabo = document.getElementById('precoCabo');
 const inputTarifaAC = document.getElementById('tarifaAC');
 const inputTarifaDC = document.getElementById('tarifaDC');
 
-// Referências aos inputs Avançados
+// Referências aos inputs - CAPEX
+const inputPrecoEstacaoDC = document.getElementById('precoEstacaoDC');
+const inputPrecoEstacaoAC = document.getElementById('precoEstacaoAC');
+const inputObrasCivis = document.getElementById('obrasCivis');
+const inputDistancia = document.getElementById('distanciaCabo');
+const inputPrecoCabo = document.getElementById('precoCabo');
+
+// Referências aos inputs - OPEX
 const inputPctPonta = document.getElementById('pctPonta');
 const valPonta = document.getElementById('valPonta');
 const inputTarifaRedePonta = document.getElementById('tarifaRedePonta');
@@ -16,6 +21,8 @@ const inputTarifaRedeFora = document.getElementById('tarifaRedeFora');
 const inputAluguelFixo = document.getElementById('aluguelFixo');
 const inputRepasseAssai = document.getElementById('repasseAssai');
 const valRepasse = document.getElementById('valRepasse');
+const inputCustoManutencao = document.getElementById('custoManutencao');
+const inputCustoSoftware = document.getElementById('custoSoftware');
 
 // Referências aos outputs
 const resCapex = document.getElementById('resCapex');
@@ -37,36 +44,44 @@ const POTENCIA_AC = 7.4;
 const POTENCIA_DC = 30.0;
 const TARIFA_DEMANDA = 44.81 * 1.25; // 56.01
 
-const CAPEX_EQUIPAMENTOS = 187371.18; // AC + DC + Roteadores
-const CAPEX_OBRAS_CIVIS = 15000.00;
 const CUSTO_BASE_ELETRICA_ASSAI = 19800.00; // Por 2 locais, sem cabos principais
 const CUSTO_BASE_ELETRICA_AUGUSTO = 15400.00; // Por 1 local, sem cabos principais
 const CUSTO_FIXO_CABEAMENTO_LOCAL = 4000.00; // Cabos menores AC, infra e terra
 
 function calcular() {
-    // 1. Coleta os valores do UI
+    // 1. Coleta os valores do UI - Operação
     const horas = parseFloat(inputHoras.value);
     const ocupacao = parseFloat(inputOcupacao.value) / 100;
-    const distancia = parseFloat(inputDistancia.value) || 0;
-    const precoCabo = parseFloat(inputPrecoCabo.value) || 0;
     const precoAC = parseFloat(inputTarifaAC.value) || 0;
     const precoDC = parseFloat(inputTarifaDC.value) || 0;
 
-    // Coleta dos novos inputs
+    // Coleta - CAPEX
+    const precoEstacaoDC = parseFloat(inputPrecoEstacaoDC.value) || 0;
+    const precoEstacaoAC = parseFloat(inputPrecoEstacaoAC.value) || 0;
+    const precoObras = parseFloat(inputObrasCivis.value) || 0;
+    const distancia = parseFloat(inputDistancia.value) || 0;
+    const precoCabo = parseFloat(inputPrecoCabo.value) || 0;
+
+    // Coleta - OPEX
     const pctPonta = parseFloat(inputPctPonta.value) / 100;
     const pctFora = 1 - pctPonta;
     const tarifaRedePonta = parseFloat(inputTarifaRedePonta.value) || 3.77;
     const tarifaRedeFora = parseFloat(inputTarifaRedeFora.value) || 0.52;
     const aluguelAugusto = parseFloat(inputAluguelFixo.value) || 0;
     const repasseAssaiPerc = parseFloat(inputRepasseAssai.value) / 100;
+    const manutencao = parseFloat(inputCustoManutencao.value) || 0;
+    const software = parseFloat(inputCustoSoftware.value) || 0;
 
-    // Atualiza Labels
+    // Atualiza Labels dos Sliders
     valHoras.textContent = horas;
     valOcupacao.textContent = (ocupacao * 100).toFixed(0);
     valPonta.textContent = (pctPonta * 100).toFixed(0);
     valRepasse.textContent = (repasseAssaiPerc * 100).toFixed(0);
 
     // 2. Cálculo do CAPEX Variável
+    const totalEquipamentos = (3 * precoEstacaoDC) + (3 * precoEstacaoAC) + (3 * 600.00); // 3 locais + roteadores
+    const totalObras = 3 * precoObras;
+
     // Cabo DC 25mm usa 5 condutores
     const custoCaboMestrePorLocal = 5 * distancia * precoCabo;
     const custoCabosPorLocal = CUSTO_FIXO_CABEAMENTO_LOCAL + custoCaboMestrePorLocal;
@@ -74,7 +89,7 @@ function calcular() {
     const totalEletricaAssai = CUSTO_BASE_ELETRICA_ASSAI + (2 * custoCabosPorLocal);
     const totalEletricaAugusto = CUSTO_BASE_ELETRICA_AUGUSTO + (1 * custoCabosPorLocal);
     
-    const capexTotal = CAPEX_EQUIPAMENTOS + CAPEX_OBRAS_CIVIS + totalEletricaAssai + totalEletricaAugusto;
+    const capexTotal = totalEquipamentos + totalObras + totalEletricaAssai + totalEletricaAugusto;
 
     // 3. Demanda e Energia (OPEX)
     const horasLíquidas = horas * ocupacao;
@@ -89,7 +104,7 @@ function calcular() {
     const custoDemandaMes = 30.0 * TARIFA_DEMANDA; // Apenas Augusto
     const custoEnergiaTotal = custoConsumoMes + custoDemandaMes;
     
-    const opexFixo = (6 * 30) + (3 * 50) + (3 * 500); // Soft, Net, Mnt
+    const opexFixo = (3 * software) + (3 * manutencao); 
 
     // 4. Receitas
     // Assai vende por Energia (kWh)
@@ -97,10 +112,7 @@ function calcular() {
     const receitaAssaiDC = (2 * energiaDCDia * 30) * precoDC;
     const receitaBrutaAssai = receitaAssaiAC + receitaAssaiDC;
 
-    // Augusto vende por Minuto (conversão da tarifa horária para minuto ou mantendo lógica aproximada)
-    // Para simplificar no simulador e manter fidelidade, vendemos a fração de tempo equivalente ao preço fixo.
-    // Tarifa AC Original: 0.50/min. Tarifa DC: 1.50/min. Se o usuário muda o R$/kWh no painel, adaptamos a proporção.
-    // Proporção AC: R$ 2,00 = 0,50/min. DC: R$ 2,50 = 1,50/min.
+    // Augusto vende por Minuto (conversão simplificada usando proporção)
     const propAC = precoAC / 2.00;
     const propDC = precoDC / 2.50;
     
@@ -141,6 +153,18 @@ function calcular() {
 
     statHorasUso.textContent = `${horasLíquidas.toFixed(1)} h/dia`;
     statConsumo.textContent = `${consumoTotalDia.toFixed(1)} kWh/dia`;
+}
+
+// Controle de Abas
+function openTab(tabId) {
+    const contents = document.querySelectorAll('.tab-content');
+    contents.forEach(content => content.classList.remove('active'));
+    
+    const btns = document.querySelectorAll('.tab-btn');
+    btns.forEach(btn => btn.classList.remove('active'));
+    
+    document.getElementById(tabId).classList.add('active');
+    event.currentTarget.classList.add('active');
 }
 
 // Adiciona Listeners em todos os inputs para recalcular

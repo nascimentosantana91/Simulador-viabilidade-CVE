@@ -11,70 +11,116 @@
     <div class="app-container">
         <!-- Barra Lateral de Controles -->
         <aside class="sidebar glass-panel">
-            <h2>Painel de Parâmetros</h2>
-            <p class="subtitle">Ajuste as variáveis em tempo real</p>
-
-            <div class="control-group">
-                <label for="horasOperacao">Horas de Operação Diária: <span id="valHoras">14</span> h</label>
-                <input type="range" id="horasOperacao" min="1" max="24" value="14" step="1">
+            <h2>Painel Interativo</h2>
+            
+            <!-- Sistema de Abas -->
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="openTab('tab-operacao')">Operação</button>
+                <button class="tab-btn" onclick="openTab('tab-capex')">CAPEX</button>
+                <button class="tab-btn" onclick="openTab('tab-opex')">OPEX</button>
             </div>
 
-            <div class="control-group">
-                <label for="taxaOcupacao">Taxa de Ocupação: <span id="valOcupacao">15</span> %</label>
-                <input type="range" id="taxaOcupacao" min="1" max="100" value="15" step="1">
-            </div>
+            <div class="tabs-container">
+                <!-- Aba 1: Operação e Receitas -->
+                <div id="tab-operacao" class="tab-content active">
+                    <p class="subtitle">Parâmetros de Receita e Uso</p>
 
-            <div class="control-group">
-                <label for="distanciaCabo">Distância até a Subestação (m)</label>
-                <input type="number" id="distanciaCabo" value="40" min="1" step="1">
-            </div>
+                    <div class="control-group">
+                        <label for="horasOperacao">Horas de Operação Diária: <span id="valHoras">14</span> h</label>
+                        <input type="range" id="horasOperacao" min="1" max="24" value="14" step="1">
+                    </div>
 
-            <div class="control-group">
-                <label for="precoCabo">Preço do Cabo 25mm² (R$/metro)</label>
-                <input type="number" id="precoCabo" value="34.24" min="1" step="0.01">
-            </div>
+                    <div class="control-group">
+                        <label for="taxaOcupacao">Taxa de Ocupação: <span id="valOcupacao">15</span> %</label>
+                        <input type="range" id="taxaOcupacao" min="1" max="100" value="15" step="1">
+                    </div>
 
-            <div class="control-group">
-                <label for="tarifaAC">Tarifa de Venda AC (R$/kWh)</label>
-                <input type="number" id="tarifaAC" value="2.00" min="0.10" step="0.10">
-            </div>
+                    <div class="control-group">
+                        <label for="tarifaAC">Tarifa de Venda AC (R$/kWh)</label>
+                        <input type="number" id="tarifaAC" value="2.00" min="0.10" step="0.10">
+                    </div>
 
-            <div class="control-group">
-                <label for="tarifaDC">Tarifa de Venda DC (R$/kWh)</label>
-                <input type="number" id="tarifaDC" value="2.50" min="0.10" step="0.10">
-            </div>
-
-            <hr style="border: 0; border-top: 1px solid var(--panel-border); margin: 10px 0;">
-            <p class="subtitle" style="margin-bottom: 0;">Parâmetros Avançados (Custos)</p>
-
-            <div class="control-group">
-                <label for="pctPonta">% Uso no Horário de Ponta: <span id="valPonta">10</span> %</label>
-                <input type="range" id="pctPonta" min="0" max="100" value="10" step="1">
-            </div>
-
-            <div class="control-group" style="display: flex; flex-direction: row; gap: 10px;">
-                <div style="flex: 1;">
-                    <label for="tarifaRedePonta" style="font-size: 0.75rem;">Custo Energia Ponta (R$)</label>
-                    <input type="number" id="tarifaRedePonta" value="3.77" min="0.10" step="0.01">
+                    <div class="control-group">
+                        <label for="tarifaDC">Tarifa de Venda DC (R$/kWh)</label>
+                        <input type="number" id="tarifaDC" value="2.50" min="0.10" step="0.10">
+                    </div>
                 </div>
-                <div style="flex: 1;">
-                    <label for="tarifaRedeFora" style="font-size: 0.75rem;">Custo Energia F. Ponta (R$)</label>
-                    <input type="number" id="tarifaRedeFora" value="0.52" min="0.10" step="0.01">
+
+                <!-- Aba 2: CAPEX (Investimento) -->
+                <div id="tab-capex" class="tab-content">
+                    <p class="subtitle">Parâmetros de Aquisição e Obras</p>
+
+                    <div class="control-group">
+                        <label for="precoEstacaoDC">Custo Estação DC 30kW (R$)</label>
+                        <input type="number" id="precoEstacaoDC" value="56660.50" min="10000" step="100">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="precoEstacaoAC">Custo Estação AC 7.4kW (R$)</label>
+                        <input type="number" id="precoEstacaoAC" value="4596.56" min="1000" step="100">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="obrasCivis">Obras Civis p/ Local (R$)</label>
+                        <input type="number" id="obrasCivis" value="5000.00" min="0" step="500">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="distanciaCabo">Distância até a Subestação (m)</label>
+                        <input type="number" id="distanciaCabo" value="40" min="1" step="1">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="precoCabo">Preço Cabo 25mm² (R$/metro)</label>
+                        <input type="number" id="precoCabo" value="34.24" min="1" step="0.01">
+                    </div>
                 </div>
-            </div>
 
-            <div class="control-group">
-                <label for="aluguelFixo">Aluguel do Espaço (Fixo R$)</label>
-                <input type="number" id="aluguelFixo" value="1000.00" min="0" step="100">
-            </div>
+                <!-- Aba 3: OPEX (Custos Mensais) -->
+                <div id="tab-opex" class="tab-content">
+                    <p class="subtitle">Parâmetros de Despesas e Locação</p>
 
-            <div class="control-group">
-                <label for="repasseAssai">Repasse ao Supermercado: <span id="valRepasse">10</span> %</label>
-                <input type="range" id="repasseAssai" min="0" max="100" value="10" step="1">
+                    <div class="control-group">
+                        <label for="pctPonta">% Uso no Horário de Ponta: <span id="valPonta">10</span> %</label>
+                        <input type="range" id="pctPonta" min="0" max="100" value="10" step="1">
+                    </div>
+
+                    <div class="control-group" style="display: flex; flex-direction: row; gap: 10px;">
+                        <div style="flex: 1;">
+                            <label for="tarifaRedePonta" style="font-size: 0.70rem;">Custo Energia Ponta</label>
+                            <input type="number" id="tarifaRedePonta" value="3.77" min="0.10" step="0.01">
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="tarifaRedeFora" style="font-size: 0.70rem;">Energia Fora Ponta</label>
+                            <input type="number" id="tarifaRedeFora" value="0.52" min="0.10" step="0.01">
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="aluguelFixo">Aluguel do Espaço (Fixo R$)</label>
+                        <input type="number" id="aluguelFixo" value="1000.00" min="0" step="100">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="repasseAssai">Repasse ao Supermercado: <span id="valRepasse">10</span> %</label>
+                        <input type="range" id="repasseAssai" min="0" max="100" value="10" step="1">
+                    </div>
+
+                    <div class="control-group" style="display: flex; flex-direction: row; gap: 10px;">
+                        <div style="flex: 1;">
+                            <label for="custoManutencao" style="font-size: 0.70rem;">Manutenção p/ Local</label>
+                            <input type="number" id="custoManutencao" value="500.00" min="0" step="50">
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="custoSoftware" style="font-size: 0.70rem;">Software/Internet</label>
+                            <input type="number" id="custoSoftware" value="110.00" min="0" step="10">
+                        </div>
+                    </div>
+                </div>
             </div>
             
             <div class="control-info">
-                <small>* Rede composta por 3 locais (6 carregadores). Receita Augusto Montenegro é calculada por tarifa de minuto equivalente.</small>
+                <small>* Simulação de rede com 3 polos e 6 carregadores.</small>
             </div>
         </aside>
 
