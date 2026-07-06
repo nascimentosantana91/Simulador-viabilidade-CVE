@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard CPO - Viabilidade de Eletropostos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="simulador.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Barra Lateral de Controles -->
+        <aside class="sidebar glass-panel">
+            <h2>Painel de Parâmetros</h2>
+            <p class="subtitle">Ajuste as variáveis em tempo real</p>
+
+            <div class="control-group">
+                <label for="horasOperacao">Horas de Operação Diária: <span id="valHoras">14</span> h</label>
+                <input type="range" id="horasOperacao" min="1" max="24" value="14" step="1">
+            </div>
+
+            <div class="control-group">
+                <label for="taxaOcupacao">Taxa de Ocupação: <span id="valOcupacao">15</span> %</label>
+                <input type="range" id="taxaOcupacao" min="1" max="100" value="15" step="1">
+            </div>
+
+            <div class="control-group">
+                <label for="distanciaCabo">Distância até a Subestação (m)</label>
+                <input type="number" id="distanciaCabo" value="40" min="1" step="1">
+            </div>
+
+            <div class="control-group">
+                <label for="precoCabo">Preço do Cabo 25mm² (R$/metro)</label>
+                <input type="number" id="precoCabo" value="34.24" min="1" step="0.01">
+            </div>
+
+            <div class="control-group">
+                <label for="tarifaAC">Tarifa de Venda AC (R$/kWh)</label>
+                <input type="number" id="tarifaAC" value="2.00" min="0.10" step="0.10">
+            </div>
+
+            <div class="control-group">
+                <label for="tarifaDC">Tarifa de Venda DC (R$/kWh)</label>
+                <input type="number" id="tarifaDC" value="2.50" min="0.10" step="0.10">
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--panel-border); margin: 10px 0;">
+            <p class="subtitle" style="margin-bottom: 0;">Parâmetros Avançados (Custos)</p>
+
+            <div class="control-group">
+                <label for="pctPonta">% Uso no Horário de Ponta: <span id="valPonta">10</span> %</label>
+                <input type="range" id="pctPonta" min="0" max="100" value="10" step="1">
+            </div>
+
+            <div class="control-group" style="display: flex; flex-direction: row; gap: 10px;">
+                <div style="flex: 1;">
+                    <label for="tarifaRedePonta" style="font-size: 0.75rem;">Custo Energia Ponta (R$)</label>
+                    <input type="number" id="tarifaRedePonta" value="3.77" min="0.10" step="0.01">
+                </div>
+                <div style="flex: 1;">
+                    <label for="tarifaRedeFora" style="font-size: 0.75rem;">Custo Energia F. Ponta (R$)</label>
+                    <input type="number" id="tarifaRedeFora" value="0.52" min="0.10" step="0.01">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="aluguelFixo">Aluguel do Espaço (Fixo R$)</label>
+                <input type="number" id="aluguelFixo" value="1000.00" min="0" step="100">
+            </div>
+
+            <div class="control-group">
+                <label for="repasseAssai">Repasse ao Supermercado: <span id="valRepasse">10</span> %</label>
+                <input type="range" id="repasseAssai" min="0" max="100" value="10" step="1">
+            </div>
+            
+            <div class="control-info">
+                <small>* Rede composta por 3 locais (6 carregadores). Receita Augusto Montenegro é calculada por tarifa de minuto equivalente.</small>
+            </div>
+        </aside>
+
+        <!-- Painel Principal de Resultados -->
+        <main class="dashboard">
+            <header>
+                <h1>Resultado da Viabilidade Financeira</h1>
+                <div class="status-indicator">
+                    <span class="dot pulse"></span> Simulação Ativa
+                </div>
+            </header>
+
+            <div class="cards-grid">
+                <!-- CAPEX -->
+                <div class="card glass-panel highlight-blue">
+                    <h3>CAPEX (Investimento Total)</h3>
+                    <div class="value" id="resCapex">R$ 0,00</div>
+                    <div class="details">Equipamentos, Obras e Elétrica</div>
+                </div>
+
+                <!-- Receita Liquida -->
+                <div class="card glass-panel highlight-green">
+                    <h3>Receita Líquida (Mensal)</h3>
+                    <div class="value" id="resReceita">R$ 0,00</div>
+                    <div class="details">Já com 10% de dedução de impostos</div>
+                </div>
+
+                <!-- OPEX -->
+                <div class="card glass-panel highlight-red">
+                    <h3>OPEX Total (Mensal)</h3>
+                    <div class="value" id="resOpex">R$ 0,00</div>
+                    <div class="details">Energia, Internet, Manutenção e Locação</div>
+                </div>
+
+                <!-- Lucro Liquido -->
+                <div class="card glass-panel highlight-purple large-card">
+                    <h3>Lucro Líquido (Mensal)</h3>
+                    <div class="value massive" id="resLucro">R$ 0,00</div>
+                    <div class="details">Fluxo de Caixa Livre do Investidor</div>
+                </div>
+
+                <!-- Payback -->
+                <div class="card glass-panel highlight-gold large-card">
+                    <h3>Tempo de Retorno (Payback)</h3>
+                    <div class="value massive" id="resPayback">0 Anos</div>
+                    <div class="details" id="resPaybackMeses">0 meses</div>
+                </div>
+            </div>
+            
+            <!-- Grafico / Detalhe de Energia Opcional -->
+            <div class="bottom-panel glass-panel">
+                <h3>Detalhes de Operação Diária</h3>
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <span class="label">Horas Líquidas de Recarga/Dia:</span>
+                        <span class="val" id="statHorasUso">0 h</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="label">Consumo Estimado da Rede:</span>
+                        <span class="val" id="statConsumo">0 kWh/dia</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="simulador.js"></script>
+</body>
+</html>
